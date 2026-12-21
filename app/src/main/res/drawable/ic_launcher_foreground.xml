@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Own launcher artwork: big letter T + a meter dial (hint of a counter).
+     NOT the TohaVpn shield logo (that one is used only in the in-app brand block). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Big letter T -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M22,26 h52 v13 h-19 v42 h-14 v-42 h-19 z" />
+    <!-- Meter dial, bottom right -->
+    <path
+        android:fillColor="#08203C"
+        android:pathData="M79,62 m-15,0 a15,15 0 1,1 30,0 a15,15 0 1,1 -30,0" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79,62 m-15,0 a15,15 0 1,1 30,0 a15,15 0 1,1 -30,0"
+        android:strokeWidth="3"
+        android:strokeColor="#FFFFFF" />
+    <!-- Dial needle -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M79,62 L88,51"
+        android:strokeWidth="3.5"
+        android:strokeColor="#2FE0C8"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M79,59 m-2.5,0 a2.5,2.5 0 1,1 5,0 a2.5,2.5 0 1,1 -5,0" />
+</vector>

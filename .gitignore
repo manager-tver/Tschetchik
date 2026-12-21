@@ -1,0 +1,16 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+.DS_Store
+*.keystore
+keystore.properties
+*.jks
+*.aab
+*.apk
+!gradle/wrapper/gradle-wrapper.jar
