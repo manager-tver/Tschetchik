@@ -14,8 +14,8 @@ android {
         applicationId = "com.tohavpn.tschetchik"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 9
+        versionName = "1.0.9"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -23,8 +23,29 @@ android {
         }
     }
 
+    // Stable release signing is used only when the keystore is provided via
+    // environment variables (CI secrets or a locally generated keystore).
+    // The keystore itself is never stored in git.
+    signingConfigs {
+        create("release") {
+            val ksPath = System.getenv("RELEASE_KEYSTORE_PATH")
+            val ksPassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+            if (!ksPath.isNullOrBlank() && !ksPassword.isNullOrBlank()) {
+                storeFile = file(ksPath)
+                storePassword = ksPassword
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+                storeType = "PKCS12"
+            }
+        }
+    }
+
     buildTypes {
         release {
+            val releaseSigning = signingConfigs.getByName("release")
+            if (releaseSigning.storeFile != null) {
+                signingConfig = releaseSigning
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
