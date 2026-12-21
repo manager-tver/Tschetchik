@@ -25,7 +25,9 @@ object AlarmScheduler {
     }
 
     suspend fun reschedule(context: Context) {
-        val settings = SettingsRepository(context).settingsFlow.first()
+        val settings = runCatching {
+            SettingsRepository(context).settingsFlow.first()
+        }.getOrDefault(ReminderSettings())
         schedule(context, settings)
     }
 
@@ -43,7 +45,9 @@ object AlarmScheduler {
             minute = settings.reminderMinute,
         )
         val triggerMillis = trigger.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+        runCatching {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerMillis, pendingIntent)
+        }
     }
 
     fun cancel(context: Context) {

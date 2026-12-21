@@ -1,6 +1,8 @@
 package com.tohavpn.tschetchik.ui
 
 import android.Manifest
+import android.app.Application
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.BackHandler
@@ -22,8 +24,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.tohavpn.tschetchik.MainActivity
-
 private sealed interface Screen {
     data object Home : Screen
     data object AddService : Screen
@@ -33,18 +33,19 @@ private sealed interface Screen {
     data class ServiceSettings(val serviceId: Long) : Screen
 }
 
-private fun isNotificationPermissionGranted(activity: MainActivity): Boolean {
+private fun isNotificationPermissionGranted(context: Context): Boolean {
     if (Build.VERSION.SDK_INT < 33) return true
     return ContextCompat.checkSelfPermission(
-        activity,
+        context,
         Manifest.permission.POST_NOTIFICATIONS,
     ) == PackageManager.PERMISSION_GRANTED
 }
 
 @Composable
 fun TschetschikApp() {
-    val activity = LocalContext.current as MainActivity
-    val appViewModel: AppViewModel = viewModel(factory = AppViewModel.factory(activity.application))
+    val context = LocalContext.current
+    val application = context.applicationContext as Application
+    val appViewModel: AppViewModel = viewModel(factory = AppViewModel.factory(application))
 
     val servicesWithMeters by appViewModel.services.collectAsState()
     val readings by appViewModel.readings.collectAsState()
@@ -52,7 +53,7 @@ fun TschetschikApp() {
     val settings by appViewModel.settings.collectAsState()
 
     // Recomputed on every recomposition, so returning from system settings is picked up.
-    val notificationsGranted = isNotificationPermissionGranted(activity)
+    val notificationsGranted = isNotificationPermissionGranted(context)
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),

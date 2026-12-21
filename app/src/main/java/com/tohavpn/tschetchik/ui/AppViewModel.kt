@@ -41,8 +41,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch {
-            repository.ensureSeeded()
-            AlarmScheduler.reschedule(getApplication())
+            // Startup must never crash the home screen: seeding and alarm
+            // scheduling are best-effort and retried on the next launch.
+            runCatching { repository.ensureSeeded() }
+            runCatching { AlarmScheduler.reschedule(getApplication()) }
         }
     }
 

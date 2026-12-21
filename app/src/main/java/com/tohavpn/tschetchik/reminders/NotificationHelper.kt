@@ -40,7 +40,8 @@ object NotificationHelper {
      */
     fun ensureChannel(context: Context, soundEnabled: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
         val desiredSound: Uri? =
             if (soundEnabled) Settings.System.DEFAULT_NOTIFICATION_URI else null
 
