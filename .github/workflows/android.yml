@@ -42,7 +42,7 @@ jobs:
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
 
-      - name: Проверка APK (badging: пакет, SDK, точка входа)
+      - name: 'Проверка APK (badging: пакет, SDK, точка входа)'
         run: |
           $ANDROID_HOME/build-tools/35.0.0/aapt2 dump badging app/build/outputs/apk/debug/app-debug.apk | head -30
 
