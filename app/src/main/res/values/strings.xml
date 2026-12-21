@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TСчетчик</string>
+    <string name="brand_line">TohaVpn создаёт сайты и приложения</string>
+    <string name="notification_channel_name">Напоминания</string>
+    <string name="notification_channel_description">Напоминания записать показания и оплатить услуги</string>
+</resources>
