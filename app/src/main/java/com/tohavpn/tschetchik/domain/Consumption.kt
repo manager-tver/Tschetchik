@@ -1,6 +1,5 @@
 package com.tohavpn.tschetchik.domain
 
-import java.time.YearMonth
 
 /**
  * Consumption = value of one month minus value of the previous recorded point.
@@ -21,28 +20,28 @@ object Consumption {
     fun sorted(points: List<ReadingPoint>): List<ReadingPoint> =
         points.sortedBy { it.yearMonth }
 
-    fun pointAt(points: List<ReadingPoint>, yearMonth: YearMonth): ReadingPoint? =
+    fun pointAt(points: List<ReadingPoint>, yearMonth: Month): ReadingPoint? =
         points.firstOrNull { it.yearMonth == yearMonth }
 
     /** Closest recorded point strictly before [month]. */
-    fun previousPoint(points: List<ReadingPoint>, month: YearMonth): ReadingPoint? =
+    fun previousPoint(points: List<ReadingPoint>, month: Month): ReadingPoint? =
         points.filter { it.yearMonth < month }.maxByOrNull { it.yearMonth }
 
     /** Closest recorded point strictly after [month]. */
-    fun nextPoint(points: List<ReadingPoint>, month: YearMonth): ReadingPoint? =
+    fun nextPoint(points: List<ReadingPoint>, month: Month): ReadingPoint? =
         points.filter { it.yearMonth > month }.minByOrNull { it.yearMonth }
 
     fun lastPoint(points: List<ReadingPoint>): ReadingPoint? =
         points.maxByOrNull { it.yearMonth }
 
-    fun consumptionAt(points: List<ReadingPoint>, month: YearMonth): Double? {
+    fun consumptionAt(points: List<ReadingPoint>, month: Month): Double? {
         val current = pointAt(points, month) ?: return null
         val previous = previousPoint(points, month) ?: return null
         return current.value - previous.value
     }
 
     /** Consumption for [month] together with the consumption before it. */
-    fun infoAt(points: List<ReadingPoint>, month: YearMonth): ConsumptionInfo {
+    fun infoAt(points: List<ReadingPoint>, month: Month): ConsumptionInfo {
         val current = consumptionAt(points, month)
         val previousPoint = previousPoint(points, month)
         val previous = previousPoint?.let { consumptionAt(points, it.yearMonth) }

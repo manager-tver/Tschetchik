@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.ui
+import com.tohavpn.tschetchik.domain.Month
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -47,12 +48,11 @@ import com.tohavpn.tschetchik.domain.Formatters
 import com.tohavpn.tschetchik.domain.ReadingValidation
 import com.tohavpn.tschetchik.domain.ReadingValidator
 import kotlinx.coroutines.launch
-import java.time.YearMonth
 
 private fun initialTexts(
     serviceUi: ServiceUi,
     readings: List<ReadingEntity>,
-    month: YearMonth,
+    month: Month,
 ): Map<Long, String> =
     serviceUi.meters.associate { meter ->
         meter.id to (
@@ -65,7 +65,7 @@ private fun initialTexts(
 private fun existingPhotoPath(
     serviceUi: ServiceUi,
     readings: List<ReadingEntity>,
-    month: YearMonth,
+    month: Month,
 ): String? = serviceUi.meters.firstNotNullOfOrNull { meter ->
     serviceUi.readingFor(meter.id, month, readings)?.photoPath
 }
@@ -94,14 +94,14 @@ fun ServiceDetailScreen(
     payments: List<PaymentEntity>,
     onBack: () -> Unit,
     onOpenSettings: () -> Unit,
-    onSaveReadings: (YearMonth, Map<Long, Double>, String?) -> Unit,
-    onDeleteReadings: (List<Long>, YearMonth) -> Unit,
-    onTogglePaid: (YearMonth, Boolean) -> Unit,
+    onSaveReadings: (Month, Map<Long, Double>, String?) -> Unit,
+    onDeleteReadings: (List<Long>, Month) -> Unit,
+    onTogglePaid: (Month, Boolean) -> Unit,
     onNewCameraPhoto: () -> Pair<Uri, String>,
     onCopyImage: suspend (Uri) -> String?,
 ) {
     val service = serviceUi.service
-    val currentMonth = YearMonth.now()
+    val currentMonth = Month.current()
     val scope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
 
@@ -115,7 +115,7 @@ fun ServiceDetailScreen(
     var savedText by remember(service.id) { mutableStateOf<String?>(null) }
     var warningMessages by remember(service.id) { mutableStateOf<List<String>?>(null) }
     var pendingValues by remember(service.id) { mutableStateOf<Map<Long, Double>?>(null) }
-    var deleteMonthTarget by remember(service.id) { mutableStateOf<YearMonth?>(null) }
+    var deleteMonthTarget by remember(service.id) { mutableStateOf<Month?>(null) }
 
     val cameraLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.TakePicture(),

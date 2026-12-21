@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.ui
+import com.tohavpn.tschetchik.domain.Month
 
 import com.tohavpn.tschetchik.data.MeterEntity
 import com.tohavpn.tschetchik.data.PaymentEntity
@@ -7,15 +8,14 @@ import com.tohavpn.tschetchik.data.ServiceWithMeters
 import com.tohavpn.tschetchik.domain.Consumption
 import com.tohavpn.tschetchik.domain.ConsumptionInfo
 import com.tohavpn.tschetchik.domain.ReadingPoint
-import java.time.YearMonth
 
-fun parseYearMonthOrNull(text: String): YearMonth? =
-    runCatching { YearMonth.parse(text) }.getOrNull()
+fun parseMonthOrNull(text: String): Month? =
+    runCatching { Month.parse(text) }.getOrNull()
 
 fun pointsForMeter(meterId: Long, readings: List<ReadingEntity>): List<ReadingPoint> =
     readings.filter { it.meterId == meterId }
         .mapNotNull { reading ->
-            val ym = parseYearMonthOrNull(reading.yearMonth) ?: return@mapNotNull null
+            val ym = parseMonthOrNull(reading.yearMonth) ?: return@mapNotNull null
             ReadingPoint(meterId = meterId, yearMonth = ym, value = reading.value)
         }
         .sortedBy { it.yearMonth }
@@ -34,14 +34,14 @@ data class ServiceUi(
     val service get() = serviceWithMeters.service
     val meters get() = serviceWithMeters.meters
 
-    fun readingFor(meterId: Long, month: YearMonth, readings: List<ReadingEntity>): ReadingEntity? =
+    fun readingFor(meterId: Long, month: Month, readings: List<ReadingEntity>): ReadingEntity? =
         readings.firstOrNull { it.meterId == meterId && it.yearMonth == month.toString() }
 
-    fun isRecorded(month: YearMonth, readings: List<ReadingEntity>): Boolean =
+    fun isRecorded(month: Month, readings: List<ReadingEntity>): Boolean =
         service.hasMeter && meters.isNotEmpty() &&
             meters.all { meter -> readingFor(meter.id, month, readings) != null }
 
-    fun isPaid(month: YearMonth, payments: List<PaymentEntity>): Boolean =
+    fun isPaid(month: Month, payments: List<PaymentEntity>): Boolean =
         payments.any { it.serviceId == service.id && it.yearMonth == month.toString() && it.paid }
 }
 
@@ -62,7 +62,7 @@ fun buildServiceUi(
 }
 
 data class MonthHistoryUi(
-    val yearMonth: YearMonth,
+    val yearMonth: Month,
     /** meterId -> reading of that month */
     val valuesByMeter: Map<Long, ReadingEntity>,
     /** meterId -> consumption (null when there is no previous reading) */
@@ -77,14 +77,14 @@ fun buildHistory(
     readings: List<ReadingEntity>,
     payments: List<PaymentEntity>,
 ): List<MonthHistoryUi> {
-    val months = mutableSetOf<YearMonth>()
+    val months = mutableSetOf<Month>()
     readings.filter { reading ->
         serviceUi.meters.any { it.id == reading.meterId }
     }.forEach { reading ->
-        parseYearMonthOrNull(reading.yearMonth)?.let(months::add)
+        parseMonthOrNull(reading.yearMonth)?.let(months::add)
     }
     payments.filter { it.serviceId == serviceUi.service.id }.forEach { payment ->
-        parseYearMonthOrNull(payment.yearMonth)?.let(months::add)
+        parseMonthOrNull(payment.yearMonth)?.let(months::add)
     }
 
     return months.sortedDescending().map { month ->

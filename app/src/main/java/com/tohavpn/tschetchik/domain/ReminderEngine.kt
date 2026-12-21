@@ -1,7 +1,5 @@
 package com.tohavpn.tschetchik.domain
 
-import java.time.LocalDate
-import java.time.YearMonth
 
 /**
  * Pure reminder-date logic.
@@ -19,18 +17,18 @@ import java.time.YearMonth
  */
 object ReminderEngine {
 
-    fun clampedDay(day: Int, yearMonth: YearMonth): Int =
+    fun clampedDay(day: Int, yearMonth: Month): Int =
         day.coerceIn(1, 31).coerceAtMost(yearMonth.lengthOfMonth())
 
     fun remindersForDate(
-        date: LocalDate,
+        date: Day,
         services: List<ServiceSchedule>,
         notificationsEnabled: Boolean,
-        statusFor: (serviceId: Long, yearMonth: YearMonth) -> MonthStatus,
+        statusFor: (serviceId: Long, yearMonth: Month) -> MonthStatus,
     ): List<Reminder> {
         if (!notificationsEnabled) return emptyList()
 
-        val yearMonth = YearMonth.from(date)
+        val yearMonth = date.month()
         val day = date.dayOfMonth
         val result = mutableListOf<Reminder>()
 

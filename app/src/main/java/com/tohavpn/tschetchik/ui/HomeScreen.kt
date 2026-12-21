@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.ui
+import com.tohavpn.tschetchik.domain.Month
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,7 +36,6 @@ import androidx.compose.ui.unit.sp
 import com.tohavpn.tschetchik.data.PaymentEntity
 import com.tohavpn.tschetchik.data.ReadingEntity
 import com.tohavpn.tschetchik.domain.Formatters
-import java.time.YearMonth
 
 @Composable
 fun HomeScreen(
@@ -50,7 +50,7 @@ fun HomeScreen(
     onOpenAbout: () -> Unit,
     onTogglePaid: (serviceId: Long, paid: Boolean) -> Unit,
 ) {
-    val currentMonth = YearMonth.now()
+    val currentMonth = Month.current()
     val visibleServices = serviceUis.filter { it.service.enabled }
 
     ScreenScaffold(
@@ -195,7 +195,7 @@ private fun ServiceHomeCard(
     serviceUi: ServiceUi,
     readings: List<ReadingEntity>,
     payments: List<PaymentEntity>,
-    currentMonth: YearMonth,
+    currentMonth: Month,
     onOpen: () -> Unit,
     onTogglePaid: (Boolean) -> Unit,
 ) {

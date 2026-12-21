@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.ui
+import com.tohavpn.tschetchik.domain.Month
 
 import android.app.Application
 import android.net.Uri
@@ -21,7 +22,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.time.YearMonth
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -48,15 +48,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveReadings(yearMonth: YearMonth, valuesByMeterId: Map<Long, Double>, photoPath: String?) {
+    fun saveReadings(yearMonth: Month, valuesByMeterId: Map<Long, Double>, photoPath: String?) {
         viewModelScope.launch { repository.saveReadings(yearMonth, valuesByMeterId, photoPath) }
     }
 
-    fun deleteReadings(meterIds: List<Long>, yearMonth: YearMonth) {
+    fun deleteReadings(meterIds: List<Long>, yearMonth: Month) {
         viewModelScope.launch { repository.deleteReadingsForMonth(meterIds, yearMonth) }
     }
 
-    fun setPaid(serviceId: Long, yearMonth: YearMonth, paid: Boolean) {
+    fun setPaid(serviceId: Long, yearMonth: Month, paid: Boolean) {
         viewModelScope.launch { repository.setPaid(serviceId, yearMonth, paid) }
     }
 

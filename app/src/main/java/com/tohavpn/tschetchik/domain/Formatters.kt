@@ -1,7 +1,6 @@
 package com.tohavpn.tschetchik.domain
 
 import java.text.NumberFormat
-import java.time.YearMonth
 import java.util.Locale
 import kotlin.math.abs
 
@@ -19,18 +18,18 @@ private val MONTHS_GENITIVE = listOf(
 object Formatters {
     private val ruLocale = Locale("ru", "RU")
 
-    fun monthNameNominative(yearMonth: YearMonth): String =
-        MONTHS_NOMINATIVE[yearMonth.monthValue - 1]
+    fun monthNameNominative(yearMonth: Month): String =
+        MONTHS_NOMINATIVE[yearMonth.month - 1]
 
-    fun monthNameGenitive(yearMonth: YearMonth): String =
-        MONTHS_GENITIVE[yearMonth.monthValue - 1]
+    fun monthNameGenitive(yearMonth: Month): String =
+        MONTHS_GENITIVE[yearMonth.month - 1]
 
     /** "Декабрь 2026" */
-    fun monthYearLabel(yearMonth: YearMonth): String =
+    fun monthYearLabel(yearMonth: Month): String =
         "${monthNameNominative(yearMonth)} ${yearMonth.year}"
 
     /** "за декабрь" */
-    fun monthPrepositional(yearMonth: YearMonth): String =
+    fun monthPrepositional(yearMonth: Month): String =
         "за ${monthNameGenitive(yearMonth)}"
 
     /** 30 -> "30-го числа" (works for every day 1..31). */

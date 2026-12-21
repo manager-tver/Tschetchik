@@ -1,4 +1,6 @@
 package com.tohavpn.tschetchik.data
+import com.tohavpn.tschetchik.domain.Day
+import com.tohavpn.tschetchik.domain.Month
 
 import android.content.Context
 import android.net.Uri
@@ -7,15 +9,13 @@ import com.tohavpn.tschetchik.domain.SeedData
 import com.tohavpn.tschetchik.domain.ServiceTemplate
 import kotlinx.coroutines.flow.Flow
 import java.io.File
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** Snapshot used by the reminder receiver: schedules + per-month statuses. */
 data class ReminderSnapshot(
     val schedules: List<com.tohavpn.tschetchik.domain.ServiceSchedule>,
-    private val statuses: Map<Pair<Long, YearMonth>, MonthStatus>,
+    private val statuses: Map<Pair<Long, Month>, MonthStatus>,
 ) {
-    fun statusFor(serviceId: Long, yearMonth: YearMonth): MonthStatus =
+    fun statusFor(serviceId: Long, yearMonth: Month): MonthStatus =
         statuses[serviceId to yearMonth] ?: MonthStatus.EMPTY
 }
 
@@ -122,12 +122,12 @@ class AppRepository(context: Context) {
      * [photoPath] null keeps the previously attached photo of that month, if any.
      */
     suspend fun saveReadings(
-        yearMonth: YearMonth,
+        yearMonth: Month,
         valuesByMeterId: Map<Long, Double>,
         photoPath: String?,
     ) {
         val monthKey = yearMonth.toString()
-        val today = LocalDate.now().toString()
+        val today = Day.today().toString()
         valuesByMeterId.forEach { (meterId, value) ->
             val existing = readingDao.getForMeterMonth(meterId, monthKey)
             readingDao.upsert(
@@ -143,17 +143,17 @@ class AppRepository(context: Context) {
         }
     }
 
-    suspend fun deleteReadingsForMonth(meterIds: List<Long>, yearMonth: YearMonth) {
+    suspend fun deleteReadingsForMonth(meterIds: List<Long>, yearMonth: Month) {
         if (meterIds.isNotEmpty()) readingDao.deleteForMonth(meterIds, yearMonth.toString())
     }
 
-    suspend fun setPaid(serviceId: Long, yearMonth: YearMonth, paid: Boolean) {
+    suspend fun setPaid(serviceId: Long, yearMonth: Month, paid: Boolean) {
         paymentDao.upsert(
             PaymentEntity(
                 serviceId = serviceId,
                 yearMonth = yearMonth.toString(),
                 paid = paid,
-                paidDate = if (paid) LocalDate.now().toString() else null,
+                paidDate = if (paid) Day.today().toString() else null,
             ),
         )
     }
@@ -169,10 +169,10 @@ class AppRepository(context: Context) {
             .filter { it.paid }
             .associate { (it.serviceId to it.yearMonth) to true }
 
-        val statuses = mutableMapOf<Pair<Long, YearMonth>, MonthStatus>()
+        val statuses = mutableMapOf<Pair<Long, Month>, MonthStatus>()
         val allMonths = (readings.map { it.yearMonth } + payments.map { it.yearMonth })
-            .mapNotNull { runCatching { YearMonth.parse(it) }.getOrNull() }
-            .toSet() + YearMonth.now()
+            .mapNotNull { runCatching { Month.parse(it) }.getOrNull() }
+            .toSet() + Month.current()
 
         for (serviceWithMeters in services) {
             val service = serviceWithMeters.service

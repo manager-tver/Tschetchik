@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.reminders
+import com.tohavpn.tschetchik.domain.Day
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -9,7 +10,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /**
  * Fired by the daily alarm. Evaluates today's reminders from local data,
@@ -26,7 +26,7 @@ class ReminderReceiver : BroadcastReceiver() {
                 if (settings.notificationsEnabled) {
                     val snapshot = repository.reminderSnapshot()
                     val reminders = ReminderEngine.remindersForDate(
-                        date = LocalDate.now(),
+                        date = Day.today(),
                         services = snapshot.schedules,
                         notificationsEnabled = true,
                     ) { serviceId, yearMonth -> snapshot.statusFor(serviceId, yearMonth) }

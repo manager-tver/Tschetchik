@@ -1,7 +1,5 @@
 package com.tohavpn.tschetchik.domain
 
-import java.time.LocalDate
-import java.time.YearMonth
 
 /** Plain schedule of one service, used by the reminder engine (no Room/Android types). */
 data class ServiceSchedule(
@@ -30,7 +28,7 @@ data class MonthStatus(
 /** One meter reading point in plain form (for consumption calculations and tests). */
 data class ReadingPoint(
     val meterId: Long,
-    val yearMonth: YearMonth,
+    val yearMonth: Month,
     val value: Double,
 )
 
@@ -52,7 +50,7 @@ data class Reminder(
     val serviceId: Long,
     val serviceName: String,
     val kind: ReminderKind,
-    val date: LocalDate,
+    val date: Day,
     val message: String,
 )
 

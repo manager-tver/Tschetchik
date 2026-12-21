@@ -25,6 +25,12 @@
             </intent-filter>
         </activity>
 
+        <!-- Shown after an uncaught crash with the saved stack trace. -->
+        <activity
+            android:name=".ui.CrashActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Tschetchik" />
+
         <!-- Daily reminder check fired by AlarmManager. -->
         <receiver
             android:name=".reminders.ReminderReceiver"

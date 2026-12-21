@@ -1,4 +1,5 @@
 package com.tohavpn.tschetchik.ui
+import com.tohavpn.tschetchik.domain.Month
 
 import android.Manifest
 import android.app.Application
@@ -100,7 +101,7 @@ fun TschetschikApp() {
             onOpenSettings = { screen = Screen.AppSettings },
             onOpenAbout = { openAbout(Screen.Home) },
             onTogglePaid = { serviceId, paid ->
-                appViewModel.setPaid(serviceId, java.time.YearMonth.now(), paid)
+                appViewModel.setPaid(serviceId, Month.current(), paid)
             },
         )
 

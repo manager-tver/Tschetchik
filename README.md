@@ -39,7 +39,7 @@
 
 - Kotlin + Jetpack Compose (Material 3), одна Activity, minSdk 24, targetSdk/compileSdk 35;
 - данные — локальная БД Room (услуги, счётчики, показания по месяцам, отметки об оплате), настройки приложения — DataStore;
-- `java.time` на API 24–25 — через core library desugaring;
+- даты считаются через `java.util.Calendar` (без `java.time`/desugaring — надёжно на Android 7 и новее);
 - Gradle 8.9 (wrapper), AGP 8.7.3, Kotlin 2.0.21, Compose BOM 2024.12.01, Room 2.6.1;
 - в Git нет ключей и персональных показаний: только код, ресурсы и логотип; `allowBackup=false`, фото счётчиков — в `files/photos/` внутри приложения.
 

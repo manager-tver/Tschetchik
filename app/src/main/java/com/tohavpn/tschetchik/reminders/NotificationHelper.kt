@@ -1,15 +1,12 @@
 package com.tohavpn.tschetchik.reminders
 
 import android.Manifest
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -37,31 +34,12 @@ object NotificationHelper {
     /**
      * Creates the Android 8+ notification channel. The channel sound cannot be
      * changed after creation, so on a sound toggle the channel is recreated.
+     * The actual channel code lives in NotificationChannels, which is loaded
+     * only on API 26+ (older devices never resolve NotificationChannel).
      */
     fun ensureChannel(context: Context, soundEnabled: Boolean) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
-        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-            ?: return
-        val desiredSound: Uri? =
-            if (soundEnabled) Settings.System.DEFAULT_NOTIFICATION_URI else null
-
-        val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing != null && existing.sound != desiredSound) {
-            manager.deleteNotificationChannel(CHANNEL_ID)
-        }
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                context.getString(R.string.notification_channel_name),
-                NotificationManager.IMPORTANCE_DEFAULT,
-            ).apply {
-                description = context.getString(R.string.notification_channel_description)
-                setSound(desiredSound, null)
-                enableVibration(true)
-                vibrationPattern = longArrayOf(0, 300, 150, 300)
-            }
-            manager.createNotificationChannel(channel)
-        }
+        NotificationChannels.ensure(context, soundEnabled)
     }
 
     fun showReminder(context: Context, grouped: GroupedReminder, soundEnabled: Boolean) {
