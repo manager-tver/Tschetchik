@@ -83,7 +83,8 @@ jobs:
             RELEASE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" \
             RELEASE_KEY_ALIAS="$KEY_ALIAS" \
             RELEASE_KEY_PASSWORD="$KEY_PASSWORD" \
-              ./gradlew assembleRelease --stacktrace
+              ./gradlew assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+            test ${PIPESTATUS[0]} -eq 0
             cp app/build/outputs/apk/release/app-release.apk "Tschetchik-${GITHUB_REF_NAME}.apk"
           else
             # No persistent keystore secrets: build a proper non-debuggable
@@ -95,15 +96,31 @@ jobs:
               -keystore "$RUNNER_TEMP/release.keystore" \
               -alias tschetchik -keyalg RSA -keysize 2048 -validity 10000 \
               -storepass "$KS_PASS" -keypass "$KS_PASS" \
-              -dname "CN=Tschetchik Release, O=TohaVpn, C=RU" >/dev/null
+              -dname "CN=Tschetchik Release, O=TohaVpn, C=RU" >"$RUNNER_TEMP/keytool.log" 2>&1 \
+              || { echo "::error::keytool failed:"; cat "$RUNNER_TEMP/keytool.log" | while read -r l; do echo "::error::$l"; done; exit 1; }
             RELEASE_KEYSTORE_PATH="$RUNNER_TEMP/release.keystore" \
             RELEASE_KEYSTORE_PASSWORD="$KS_PASS" \
             RELEASE_KEY_ALIAS="tschetchik" \
             RELEASE_KEY_PASSWORD="$KS_PASS" \
-              ./gradlew assembleRelease --stacktrace
+              ./gradlew assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+            test ${PIPESTATUS[0]} -eq 0
             cp app/build/outputs/apk/release/app-release.apk "Tschetchik-${GITHUB_REF_NAME}.apk"
           fi
           ls -lh Tschetchik-*.apk
+
+      - name: Диагностика падения подготовки релиза
+        if: failure() && startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ -f "$RUNNER_TEMP/assemble.log" ]; then
+            echo "::error::=== assembleRelease: What went wrong ==="
+            grep -A12 "What went wrong" "$RUNNER_TEMP/assemble.log" | head -40 | while read -r l; do echo "::error::$l"; done
+            grep -E "^e: |error:|FAILED" "$RUNNER_TEMP/assemble.log" | head -20 | while read -r l; do echo "::error::$l"; done
+          fi
+          if [ -f "$RUNNER_TEMP/keytool.log" ]; then
+            echo "::error::=== keytool log ==="
+            tail -20 "$RUNNER_TEMP/keytool.log" | while read -r l; do echo "::error::$l"; done
+          fi
+          true
 
       - name: Проверка подписи релизного APK (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
