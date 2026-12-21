@@ -83,7 +83,7 @@ jobs:
             RELEASE_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD" \
             RELEASE_KEY_ALIAS="$KEY_ALIAS" \
             RELEASE_KEY_PASSWORD="$KEY_PASSWORD" \
-              ./gradlew assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+              ./gradlew --no-daemon assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
             test ${PIPESTATUS[0]} -eq 0
             cp app/build/outputs/apk/release/app-release.apk "Tschetchik-${GITHUB_REF_NAME}.apk"
           else
@@ -102,7 +102,7 @@ jobs:
             RELEASE_KEYSTORE_PASSWORD="$KS_PASS" \
             RELEASE_KEY_ALIAS="tschetchik" \
             RELEASE_KEY_PASSWORD="$KS_PASS" \
-              ./gradlew assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
+              ./gradlew --no-daemon assembleRelease --stacktrace 2>&1 | tee "$RUNNER_TEMP/assemble.log"
             test ${PIPESTATUS[0]} -eq 0
             cp app/build/outputs/apk/release/app-release.apk "Tschetchik-${GITHUB_REF_NAME}.apk"
           fi
