@@ -39,6 +39,18 @@ jobs:
       - name: Unit tests (reminder dates, consumption, validation)
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Показать сообщения упавших тестов (annotations)
+        if: failure()
+        run: |
+          for f in app/build/test-results/testDebugUnitTest/TEST-*.xml; do
+            [ -f "$f" ] || continue
+            if grep -q '<failure' "$f"; then
+              echo "::error::FAILED FILE: $f"
+              grep -A8 '<failure' "$f" | head -60 | while read -r line; do echo "::error::TEST: $line"; done
+            fi
+          done
+          grep -rh '<error' app/build/test-results/testDebugUnitTest/TEST-*.xml 2>/dev/null | head -20 | while read -r line; do echo "::error::TESTERROR: $line"; done || true
+
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace
 
